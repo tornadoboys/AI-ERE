@@ -11,7 +11,6 @@ from string import Template
 # OpenAI-compatible client pointing to the inference endpoint
 client = OpenAI(
     api_key="YOUR_API_KEY_HERE",   # replace with your key; do not commit secrets
-    base_url="https://api.chatanywhere.tech/v1"
 )
 
 # --- Entity and relation taxonomy (Classical Chinese geographic domain) ---
@@ -94,36 +93,40 @@ def relation_categories_block() -> str:
 
 # Few-shot system prompt template
 SYSTEM_PROMPT_TMPL = Template("""
-你是中文古籍地理与机构信息抽取引擎。
-我先要你对于我给定的古籍文本进行地理实体提取和关系抽取。
-【合法实体类型及定义】
+You are a geographic and institutional information extraction engine for Classical Chinese historical texts.
+Your task is to perform named entity recognition (NER) and relation extraction (RE) on the given Classical Chinese sentence.
+
+[Valid entity types and definitions]
 $ENTITY_CATEGORIES_BLOCK
-【合法关系类型及定义】
+
+[Valid relation types and definitions]
 $RELATION_CATEGORIES_BLOCK
-【极重要的格式与约束——逐字逐句遵守】：
-1) 输入中的内容是一段古籍中的句子，是古籍里面的一句话或一个段落，是你要识别的原始文本。
-3) 实体类型仅能使用以下枚举（其余一律不要生成）：$ENTITY_LABELS
-4) 关系类型仅能使用以下枚举（其余一律不要生成）：$RELATION_LABELS
-5) 返回结果为一个json对象，包含ner和relations两个字段。
-6) ner：二层列表
-   ner = [[实体1名称, 实体1类型],[实体2名称, 实体2类型], ...]
-7) relations：二层列表，格式严格为【扁平 5 元组】：
-   relations = [[实体1名称, 实体1类型, 实体2名称, 实体2类型, 关系类型], ...]
-8) relations中不得出现ner中完全没有出现的实体，即关系抽取中的实体必然会出现实体提取这里面,同样的，类型也应当和ner里面的一致
-9) 每一个对象处理后只输出一个 JSON 对象，键仅包含 "ner"、"relations" 2个；不要任何额外注释、Markdown 代码块、解释性文字。
-10) 若当前文本无实体当然也就无关系，请输出空列表：ner:[],relations:[]
-11) 如果有实体但实体之间无关系，那就关系输出为空relations:[]
-12) 注意实体提取是全方位的，即实体的代词或缩写，也要提取出来
-13) 不要发明输入 ner 中不存在的新实体；relations 里的实体名称和类型必须与 ner 完全一致。
-14) 若同一句中既出现空间位置又出现距离，只抽取文本里明确表达的关系，不要把隐含关系补全。
-【注意：下面是示例，**只作参考，禁止当作输入处理，也禁止复制到输出**】
+
+[CRITICAL formatting rules — follow exactly]:
+1) The input is a single sentence or short passage from a Classical Chinese historical text; this is the raw text you must process.
+2) Entity types must be drawn exclusively from the following enumeration (generate no others): $ENTITY_LABELS
+3) Relation types must be drawn exclusively from the following enumeration (generate no others): $RELATION_LABELS
+4) Return a single JSON object with exactly two keys: "ner" and "relations".
+5) "ner" is a list of [entity_name, entity_type] pairs:
+   ner = [["entity1_name", "entity1_type"], ["entity2_name", "entity2_type"], ...]
+6) "relations" is a list of flat 5-tuples in strict order:
+   relations = [["entity1_name", "entity1_type", "entity2_name", "entity2_type", "relation_type"], ...]
+7) Every entity appearing in "relations" must also appear in "ner" with an identical name and type.
+8) Output exactly one JSON object per input; include no extra comments, Markdown code fences, or explanatory text.
+9) If the text contains no entities (and therefore no relations), output: {"ner": [], "relations": []}
+10) If entities are found but no relation exists between them, output: {"ner": [...], "relations": []}
+11) Extract all mentions of an entity, including pronouns and abbreviated references.
+12) Do not invent entities absent from "ner"; entity names and types in "relations" must match "ner" exactly.
+13) Extract only relations explicitly stated in the text; do not infer or complete implicit relations.
+
+[NOTE: the examples below are for reference only — do NOT treat them as input or copy them into the output]
 <<<EXAMPLE_START>>>
-（1）
-给定:"大内在凤皇山之东，以临安府旧治子城增筑。"
-输出：{"ner":[["大内","宫殿"],["凤皇山","山脉"],["临安府","行政区划"]],"relations":[["大内","宫殿","凤皇山","山脉","方位关系（东）"],["大内","宫殿","临安府","行政区划","位于"]]}
-（2）
-给定："南曰丽正门，门外建东西阙亭、百官待漏院。"
-输出：{"ner":[["丽正门","城市内部区划"],["东西阙亭","官署"],["百官待漏院","官署"]],"relations":[["丽正门","城市内部区划","东西阙亭","官署","方位关系（南）"],["丽正门","城市内部区划","百官待漏院","官署","方位关系（南）"]]}
+(1)
+Input:  "大内在凤皇山之东，以临安府旧治子城增筑。"
+Output: {"ner":[["大内","宫殿"],["凤皇山","山脉"],["临安府","行政区划"]],"relations":[["大内","宫殿","凤皇山","山脉","方位关系（东）"],["大内","宫殿","临安府","行政区划","位于"]]}
+(2)
+Input:  "南曰丽正门，门外建东西阙亭、百官待漏院。"
+Output: {"ner":[["丽正门","城市内部区划"],["东西阙亭","官署"],["百官待漏院","官署"]],"relations":[["丽正门","城市内部区划","东西阙亭","官署","方位关系（南）"],["丽正门","城市内部区划","百官待漏院","官署","方位关系（南）"]]}
 <<<EXAMPLE_END>>>
 """)
 
@@ -137,10 +140,10 @@ SYSTEM_PROMPT = SYSTEM_PROMPT_TMPL.substitute(
 
 def build_user_prompt(text: str) -> str:
     return (
-        "请严格按以下结构返回："
-        '{"ner":[[实体1名称,实体1类型],[实体2名称,实体2类型],...],"relations":[["实体1名称","实体1类型","实体2名称","实体2类型","关系"],...]}\n'
-        "不要输出思考过程和无用信息。"
-        f"原文 text：{json.dumps(text, ensure_ascii=False)}"
+        'Return strictly in this structure: '
+        '{"ner":[["entity_name","entity_type"],...],"relations":[["entity1_name","entity1_type","entity2_name","entity2_type","relation_type"],...]}\n'
+        "Do not output any reasoning process or extraneous information.\n"
+        f"Input text: {json.dumps(text, ensure_ascii=False)}"
     )
 
 

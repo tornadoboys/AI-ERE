@@ -1,10 +1,10 @@
 # GEPR-LINAN: Geographic Entity and Place Relationship Extraction for Lin'an
 
-This repository contains the source code used to construct the **GEPR-LinAn** dataset — a structured dataset of geographic entities and spatial relationships extracted from Song Dynasty classical Chinese texts on Lin'an (present-day Hangzhou).
+This repository contains the source code used to construct the **GEPR-LINAN dataset — a structured dataset of geographic entities and spatial relationships extracted from Song Dynasty classical Chinese texts on Lin'an (present-day Hangzhou).
 
 The dataset is published as part of the following Scientific Data article:
 
-> Chi Zhang, Fengchen Zhong, Zuohui Chen, Wei Wu, and Debao Pan. "A dataset of geographic entities and relationships from Song Dynasty texts on Lin'an." *Scientific Data*, 2026. https://doi.org/10.5281/zenodo.18974471
+> Chi Zhang, Fengchen Zhong, Zuohui Chen, Wei Wu, and Debao Pan. "A dataset of geographic entities and relationships from Song Dynasty texts on Lin'an." *Scientific Data*, 2026. https://doi.org/10.5281/zenodo.18974470
 
 ---
 
@@ -144,7 +144,7 @@ Includes spatial relations (*located-at*, *contains*, *subordinate-to*, *adjacen
 
 The GEPR-LinAn dataset constructed using this code is publicly available on Zenodo:
 
-**DOI:** [10.5281/zenodo.18974471](https://doi.org/10.5281/zenodo.18974471)
+**DOI:** [10.5281/zenodo.18974470](https://doi.org/10.5281/zenodo.18974470
 
 ---
 
@@ -153,14 +153,14 @@ The GEPR-LinAn dataset constructed using this code is publicly available on Zeno
 If you use this code or dataset, please cite:
 
 ```bibtex
-@dataset{zhang_2026_18974471,
+@dataset{zhang_2026_18974470,
   author    = {Zhang, Chi and Zhong, Fengchen and Chen, Zuohui and Wu, Wei and Pan, Debao},
   title     = {A dataset of geographic entities and relationships from Song Dynasty texts on Lin'an},
   month     = mar,
   year      = 2026,
   publisher = {Zenodo},
-  doi       = {10.5281/zenodo.18974471},
-  url       = {https://doi.org/10.5281/zenodo.18974471}
+  doi       = {10.5281/zenodo.18974470},
+  url       = {https://doi.org/10.5281/zenodo.18974470}
 }
 ```
 

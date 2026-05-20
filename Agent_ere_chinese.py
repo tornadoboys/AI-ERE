@@ -12,7 +12,6 @@ from string import Template
 # 关键：把 base_url 指向 dashscope 的兼容端点
 client = OpenAI(
     api_key="",
-    base_url=""
 )
 ENTITY_CATEGORIES: List[Dict[str, str]] = [
     {"label": "官署", "description": "古代政府办公机构。"},
